@@ -1,0 +1,7 @@
+from conditions.condition import Condition
+
+HOVER_TEXT = """You have been commanded, magically dominated, or otherwise had your will subverted. The controller dictates how you act and can make you use any of your actions, including attacks, reactions, or even Delay. The controller usually doesn't have to spend their own actions when controlling you.
+"""
+class Controlled(Condition):
+    def __init__(self):
+        super().__init__("Controlled", hover_text=HOVER_TEXT)

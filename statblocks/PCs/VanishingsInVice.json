@@ -1,0 +1,30 @@
+{
+    "Shah Shaddam" : {
+        "HP": 1,
+        "AC": 1
+    },
+    "Gorlock": {
+        "HP": 37,
+        "AC": 15
+    },
+    "Stitcher": {
+        "HP": 32,
+        "AC": 16
+    },
+    "Booscy": {
+        "HP": 38,
+        "AC": 17
+    },
+    "Rosa": {
+        "HP": 35,
+        "AC": 20
+    },
+    "Aelindra": {
+        "HP": 1,
+        "AC": 1
+    },
+    "Thrash": {
+        "HP": 1,
+        "AC": 1
+    }
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Initiative Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='player_view.css') }}">
+    
+</head>
+<body>
+    <div class="container">
+        <h2 class="round-header">Round {{ current_round }}</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th class="initiative-column">Initiative</th>
+                    <th class="name-column">Name</th>
+                    <th class="health-column">Health</th>
+                    <th class="conditions-column">Conditions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for combatant in combatants %}
+                {% set combatant_index = loop.index0 %}
+                <tr {% if combatant_index == current_turn %}class="highlighted"{% endif %}>
+                    <td class="initiative-column">
+                        <span class="editable-text" onclick="editInitiative({{ combatant_index }}, {{ combatant.initiative }})">
+                            {{ combatant.initiative }}
+                        </span>
+                    </td>
+                    <td class="name-column">
+                        <span class="editable-text" data-name="{{ combatant.name|e }}" onclick="editName({{ combatant_index }}, this.dataset.name)">{{ combatant.name }}</span>
+                    </td>
+                    <td class="health-column">
+                        {% if combatant.max_hp and combatant.max_hp > 0 %}
+                            {% set pct = (combatant.current_hp * 100) // combatant.max_hp %}
+                            {% if pct < 0 %}{% set pct = 0 %}{% endif %}
+                            {% if pct > 100 %}{% set pct = 100 %}{% endif %}
+                            {% set hue = (combatant.current_hp * 120) // combatant.max_hp %}
+                            {% if hue < 0 %}{% set hue = 0 %}{% endif %}
+                            {% if hue > 120 %}{% set hue = 120 %}{% endif %}
+                        {% else %}
+                            {% set pct = 0 %}
+                            {% set hue = 0 %}
+                        {% endif %}
+                        {% if combatant.current_hp == 0 and combatant.max_hp and combatant.max_hp > 0 %}
+                            {% set pct = 100 %}
+                            {% set lightness = 0 %}
+                        {% else %}
+                            {% set lightness = 40 %}
+                        {% endif %}
+                        <div class="health-bar-container" onclick="editHealth({{ combatant_index }}, {{ combatant.current_hp }}, {{ combatant.max_hp }}, {{ combatant.tmp_hp }})">
+                            <div class="health-bar" style="width: {{ pct }}%; background-color: hsl({{ hue }},70%,{{lightness}}%);"></div>
+                        <div class="health-bar-text">{% if combatant.current_hp == 0 and combatant.max_hp > 0 %}💀
+                                {% endif %}
+                        </div>
+                        </div>
+                        
+                    </td>
+                    <td>
+                        {% if combatant.conditions %}
+                            {% for condition in combatant.conditions %}
+                            <span class="condition-tag" 
+                                  onclick="modifyCondition({{ combatant_index }}, '{{ condition.name }}', 'increase')"
+                                  oncontextmenu="event.preventDefault(); modifyCondition({{ combatant_index }}, '{{ condition.name }}', 'decrease')">
+                                {{ condition }}
+                                <span class="condition-hover-text"><p>{{ condition.hover_text }}</p></span>
+                            </span>
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+    // Fetch the main fragment and replace the container's content
+        function refreshPlayerView() {
+            fetch('/player_view')
+                .then(resp => resp.text())
+                .then(html => {
+                    const container = document.querySelector('.container');
+                    if (container) container.outerHTML = html;
+                })
+                .catch(err => console.error('Failed to refresh fragment', err));
+        }
+    // Auto-refresh the fragment every 500ms
+        setInterval(refreshPlayerView, 500);
+    </script>
+</body>
+</html>

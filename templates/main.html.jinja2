@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Initiative Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
+<body>
+    {% include '_main_fragment.html.jinja2' %}
+
+    <script>
+        function toggleConditionsList(index) {
+            const list = document.getElementById(`conditionsList${index}`);
+            // Close all other lists
+            document.querySelectorAll('.conditions-list.show').forEach(el => {
+                if (el !== list) el.classList.remove('show');
+            });
+            list.classList.toggle('show');
+            // Pause auto-refresh while any conditions list is open
+            autoRefreshPaused = document.querySelectorAll('.conditions-list.show').length > 0;
+        }
+
+        function addCondition(combatantIndex, conditionName) {
+            modifyCondition(combatantIndex, conditionName, 'increase');
+        }
+
+        function modifyCondition(combatantIndex, conditionName, action) {
+            fetch(`/modify-condition/${combatantIndex}/${conditionName}/${action}`, {
+                method: 'POST'
+            }).then(() => {
+                // Close any open condition lists and resume refresh
+                document.querySelectorAll('.conditions-list').forEach(list => list.classList.remove('show'));
+                autoRefreshPaused = false;
+                refreshMainFragment();
+            });
+        }
+
+        // Close condition lists when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.matches('.condition-button') && !e.target.matches('.condition-item')) {
+                document.querySelectorAll('.conditions-list').forEach(list => {
+                    list.classList.remove('show');
+                });
+                autoRefreshPaused = false;
+            }
+        });
+
+        // Pause refresh while hovering a condition tag
+        let autoRefreshPaused = false;
+        document.addEventListener('mouseover', (e) => {
+            const tag = e.target.closest && e.target.closest('.condition-tag');
+            if (tag) autoRefreshPaused = true;
+        });
+        document.addEventListener('mouseout', (e) => {
+            const tag = e.target.closest && e.target.closest('.condition-tag');
+            if (tag) autoRefreshPaused = false;
+        });
+
+        // Prevent context menu on condition tags
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.matches('.condition-tag')) {
+                e.preventDefault();
+            }
+        });
+
+        function editInitiative(combatantIndex, currentInitiative) {
+            const newInitiative = prompt('Enter new initiative value:', currentInitiative);
+            if (newInitiative !== null && !isNaN(newInitiative)) {
+                fetch(`/update-initiative/${combatantIndex}/${newInitiative}`, {
+                    method: 'POST'
+                }).then(() => {
+                    refreshMainFragment();
+                });
+            }
+        }
+
+        function editName(combatantIndex, currentName) {
+            const newName = prompt('Enter new name:', currentName);
+            if (newName !== null) {
+                fetch(`/update-name/${combatantIndex}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: newName })
+                }).then(() => {
+                    refreshMainFragment();
+                }).catch(err => console.error('Failed to update name', err));
+            }
+        }
+
+        function editAC(combatantIndex, currentAC) {
+            const newAC = prompt('Enter new AC value:', currentAC);
+            if (newAC !== null && !isNaN(newAC)) {
+                fetch(`/update-ac/${combatantIndex}/${parseInt(newAC)}`, { method: 'POST' })
+                    .then(() => refreshMainFragment())
+                    .catch(err => console.error('Failed to update AC', err));
+            }
+        }
+
+        function addParty() {
+            fetch('/add-party', { method: 'POST' })
+                .then(() => refreshMainFragment())
+                .catch(err => console.error('Failed to add party', err));
+        }
+
+        // Health editing rules:
+        // m<number> -> set max_hp
+        // t<number> -> set tmp_hp
+        // +<number> -> heal current_hp up to max_hp
+        // <number> -> treat as damage: subtract from tmp_hp first, then current_hp
+        function editHealth(combatantIndex, currentHp, maxHp, tmpHp) {
+            const input = prompt("Enter health command (e.g. 'm50' set max, 't5' tmp, '+10' heal, '8' damage):", "");
+            if (input === null) return;
+            fetch(`/update-health/${combatantIndex}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ input: input })
+            }).then(() => refreshMainFragment())
+              .catch(err => console.error('Failed to update health', err));
+        }
+
+        // Fetch the main fragment and replace the container's content
+        function refreshMainFragment() {
+        if (autoRefreshPaused) return; // Don't refresh if paused
+            fetch('/partial-main')
+                .then(resp => resp.text())
+                .then(html => {
+                    const container = document.querySelector('.container');
+                    if (container) container.outerHTML = html;
+                })
+                .catch(err => console.error('Failed to refresh fragment', err));
+        }
+
+        // AJAX helpers for actions that used to submit forms
+        function removeCombatant(index) {
+            fetch(`/remove/${index}`, { method: 'POST' })
+                .then(() => refreshMainFragment())
+                .catch(err => console.error('Failed to remove', err));
+        }
+
+        function jumpTo(index) {
+            fetch(`/jump-to/${index}`, { method: 'POST' })
+                .then(() => refreshMainFragment())
+                .catch(err => console.error('Failed to jump', err));
+        }
+
+        function clearAll() {
+            fetch('/clear-all', { method: 'POST' })
+                .then(() => refreshMainFragment())
+                .catch(err => console.error('Failed to clear all', err));
+        }
+
+        function nextTurn() {
+            fetch('/next-turn', { method: 'POST' })
+                .then(() => refreshMainFragment())
+                .catch(err => console.error('Failed to advance turn', err));
+        }
+
+        // Auto-refresh the fragment every 500ms
+        setInterval(refreshMainFragment, 500);
+    </script>
+</body>
+</html>

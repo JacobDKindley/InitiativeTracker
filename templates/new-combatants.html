@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bulk Add Combatants</title>
+</head>
+<body>
+    <h1>Bulk Add Combatants</h1>
+    <form method="POST">
+        <div>
+            <label for="count">Number of Combatants:</label>
+            <input type="number" id="count" name="count" min="1" value="1" required>
+        </div>
+        <div>
+            <label for="initiative_modifier">Initiative Modifier:</label>
+            <input type="number" id="initiative_modifier" name="initiative_modifier" required>
+        </div>
+        <div>
+            <label for="ac">AC:</label>
+            <input type="number" id="ac" name="ac" value="0">
+        </div>
+        <div>
+            <label for="max_hp">Max HP:</label>
+            <input type="number" id="max_hp" name="max_hp" value="0">
+        </div>
+        <button type="submit">Add Combatants</button>
+    </form>
+</body>
+</html>

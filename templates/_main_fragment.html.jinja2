@@ -1,0 +1,103 @@
+<div class="container">
+        <div class="button-container-left">
+            <button type="button" class="clear-all-button" onclick="if(confirm('Are you sure you want to remove all combatants?')) clearAll()">Clear All</button>
+        </div>
+        <div class="button-container-right">
+            <a href="{{ url_for('new_combatants') }}" class="bulk-add-button">Bulk Add</a>
+            <a href="{{ url_for('new_combatant') }}" class="add-button">Add Combatant</a>
+            <button type="button" class="add-button" onclick="addParty()">Add Party</button>
+        </div>
+        
+        <h2 class="round-header">Round {{ current_round }}</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th class="remove-combatant-column"></th>
+                    <th class="initiative-column">Jump</th>
+                    <th class="initiative-column">Initiative</th>
+                    <th class="name-column">Name</th>
+                    <th class="ac-column">AC</th>
+                    <th class="health-column">Health</th>
+                    <th class="conditions-column">Conditions</th>
+                    <th class="conditions-container"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for combatant in combatants %}
+                {% set combatant_index = loop.index0 %}
+                <tr {% if combatant_index == current_turn %}class="highlighted"{% endif %}>
+                    <td>
+                        <button type="button" class="remove-button" onclick="if(confirm('Are you sure you want to remove {{ combatant.name }}?')) removeCombatant({{ combatant_index }})">Remove</button>
+                    </td>
+                    <td>
+                        <button type="button" class="jump-button" onclick="jumpTo({{ combatant_index }})">Jump</button>
+                    </td>
+                    <td class="initiative-column">
+                        <span class="editable-text" onclick="editInitiative({{ combatant_index }}, {{ combatant.initiative }})">
+                            {{ combatant.initiative }}
+                        </span>
+                    </td>
+                    <td class="name-column">
+                        <span class="editable-text" data-name="{{ combatant.name|e }}" onclick="editName({{ combatant_index }}, this.dataset.name)">{{ combatant.name }}</span>
+                    </td>
+                    <td class="ac-column">
+                        <span class="editable-text" onclick="editAC({{ combatant_index }}, {{ combatant.ac }})">{{ combatant.ac }}</span>
+                    </td>
+                    <td class="health-column">
+                        {% if combatant.max_hp and combatant.max_hp > 0 %}
+                            {% set pct = (combatant.current_hp * 100) // combatant.max_hp %}
+                            {% if pct < 0 %}{% set pct = 0 %}{% endif %}
+                            {% if pct > 100 %}{% set pct = 100 %}{% endif %}
+                            {% set hue = (combatant.current_hp * 120) // combatant.max_hp %}
+                            {% if hue < 0 %}{% set hue = 0 %}{% endif %}
+                            {% if hue > 120 %}{% set hue = 120 %}{% endif %}
+                        {% else %}
+                            {% set pct = 0 %}
+                            {% set hue = 0 %}
+                        {% endif %}
+                        {% if combatant.current_hp == 0 and combatant.max_hp and combatant.max_hp > 0 %}
+                            {% set pct = 100 %}
+                            {% set hue = 0 %}
+                        {% endif %}
+                        <div class="health-bar-container" onclick="editHealth({{ combatant_index }}, {{ combatant.current_hp }}, {{ combatant.max_hp }}, {{ combatant.tmp_hp }})">
+                            <div class="health-bar" style="width: {{ pct }}%; background-color: hsl({{ hue }},70%,40%);"></div>
+                            <div class="health-bar-text">
+                                {% if combatant.tmp_hp and combatant.tmp_hp != 0 %}
+                                    {{ combatant.current_hp }}+{{ combatant.tmp_hp }}
+                                {% else %}
+                                    {{ combatant.current_hp }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if combatant.conditions %}
+                            {% for condition in combatant.conditions %}
+                            <span class="condition-tag" 
+                                  onclick="modifyCondition({{ combatant_index }}, '{{ condition.name }}', 'increase')"
+                                  oncontextmenu="event.preventDefault(); modifyCondition({{ combatant_index }}, '{{ condition.name }}', 'decrease')">
+                                {{ condition }}
+                                <span class="condition-hover-text"><p>{{ condition.hover_text }}</p></span>
+                            </span>
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                    <td class="conditions-container">
+                        <button type="button" class="condition-button" onclick="toggleConditionsList({{ combatant_index }})">Add Condition</button>
+                        <div id="conditionsList{{ combatant_index }}" class="conditions-list">
+                            {% for condition_name, condition_class in conditions_registry.items() %}
+                            <div class="condition-item" onclick="addCondition({{ combatant_index }}, '{{ condition_name }}')">
+                                {{ condition_name }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if combatants %}
+        <button type="button" class="next-turn-button" onclick="nextTurn()">Next Turn</button>
+        {% endif %}
+    </div>
