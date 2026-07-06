@@ -4,6 +4,7 @@ from random import randint
 from conditions import conditions_registry
 import json
 import os
+import requests
 
 app = Flask(__name__)
 combatants = []
@@ -20,7 +21,7 @@ def player_view():
                          conditions_registry=conditions_registry)
 
 
-@app.route('/main')
+@app.route('/')
 def main():
     return render_template('main.html.jinja2', 
                          combatants=combatants, 
@@ -44,7 +45,9 @@ def new_combatant():
         initiative = int(request.form['initiative'])
         ac = int(request.form.get('ac', 0))
         max_hp = int(request.form.get('max_hp', 0))
-        add_combatant(name, initiative, ac=ac, max_hp=max_hp, sort=True)
+        player_name = request.form.get('player_name')
+        add_combatant(name, initiative, player_name=player_name, ac=ac, max_hp=max_hp, sort=True)
+
         return redirect(url_for('main'))
     return render_template('new-combatant.html')
 
@@ -115,7 +118,7 @@ def jump_to(index):
 def update_initiative(combatant_index, new_initiative):
     if 0 <= combatant_index < len(combatants):
         combatants[combatant_index].initiative = new_initiative
-        combatants.sort(key=lambda x: x.initiative, reverse=True)
+        sort_combatants() 
     return redirect(url_for('main'))
 
 
@@ -181,30 +184,46 @@ def new_combatants():
         ac = int(request.form.get('ac', 0))
         max_hp = int(request.form.get('max_hp', 0))
         
-        for i in range(count):
+        for _ in range(count):
             name = first_available_name(enemy_names)
             random_initiative = randint(1, 20) + initiative_modifier
-            add_combatant(name, random_initiative, ac=ac, max_hp=max_hp)
+            add_combatant(name, random_initiative, player_name="Jake", ac=ac, max_hp=max_hp)
 
-        combatants.sort(key=lambda x: x.initiative, reverse=True)
+        sort_combatants()
         return redirect(url_for('main'))
     return render_template('new-combatants.html')
 
 
-def add_combatant(name: str, initiative: int, ac: int = 0, max_hp: int = 0, sort=False):
+def add_combatant(name: str, initiative: int, player_name: str, ac: int = 0, max_hp: int = 0, led_range: list = [220, 250], color: int = 0x888888, sort=False) -> Combatant:
     global current_turn
-    new_combatant = Combatant(name, initiative)
-    new_combatant.ac = ac
-    new_combatant.max_hp = max_hp
-    new_combatant.current_hp = max_hp
+    new_combatant = Combatant(name, initiative, player_name=player_name, ac=ac, max_hp=max_hp, led_range=led_range, player_color=color)
     if len(combatants) > 0 and combatants[current_turn].initiative < initiative:
         current_turn += 1
     combatants.append(new_combatant)
     if sort:
+        sort_combatants()
+    return new_combatant
+
+def sort_combatants():
+    global current_turn
+    if combatants:
+        current_combatant = combatants[current_turn]
         combatants.sort(key=lambda x: x.initiative, reverse=True)
+        # Update current_turn to point to the same combatant after sorting
+        current_turn = combatants.index(current_combatant)
+        # Update the light controller with the new turn order
+        url = "http://10.0.0.69/set-turn-order"
+        payload = {}
+        for i, combatant in enumerate(combatants):
+            payload[f"position{i}"] = combatant.player_name
+        try:
+            response = requests.get(url, timeout=2, params=payload)
+            response.raise_for_status()
+        except requests.RequestException as e:
+            print(f"Error updating light controller turn order: {e}")
 
 
-@app.route('/add-party', methods=['POST'])
+@app.route('/add-party', methods=['GET', 'POST'])
 def add_party():
     # Load the predefined party JSON and add each member with initiative 0
     path = os.path.join(app.root_path, 'statblocks', 'PCs', 'VanishingsInVice.json')
@@ -212,17 +231,19 @@ def add_party():
         with open(path, 'r', encoding='utf-8') as f:
             party = json.load(f)
     except Exception:
-        return ('', 500)
+        return redirect(url_for('main'))
 
     for name, info in party.items():
-        hp = 0
-        ac = 0
-        if isinstance(info, dict):
-            hp = info.get('HP', 0)
-            ac = info.get('AC', 0)
-        add_combatant(name, 0, ac=ac, max_hp=hp, sort=False)
+        if not isinstance(info, dict):
+            continue  # Skip if info is not a dictionary
+        hp = info.get('HP', 0)
+        ac = info.get('AC', 0)
+        led_range = info.get('led_range', [220, 250])
+        player_name = info.get('player_name', name)
+        color = info.get('color', 0x888888)
+        add_combatant(name, 0, player_name, ac=ac, max_hp=hp, led_range=led_range, color=color, sort=False)
 
-    return ('', 204)
+    return redirect(url_for('main'))
 
 def first_available_name(name_list):
     existing_names = {c.name for c in combatants}

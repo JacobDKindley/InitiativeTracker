@@ -1,30 +1,41 @@
 {
     "Shah Shaddam" : {
         "HP": 1,
-        "AC": 1
+        "AC": 1,
+        "player_name": "Chris",
+        "led_range": [220, 250],
+        "color": 10428160
     },
     "Gorlock": {
         "HP": 37,
-        "AC": 15
+        "AC": 15,
+        "player_name": "Chris",
+        "led_range": [220, 250],
+        "color": 10428160
     },
     "Stitcher": {
         "HP": 32,
-        "AC": 16
+        "AC": 16,
+        "player_name": "Tanay"
     },
     "Booscy": {
         "HP": 38,
-        "AC": 17
+        "AC": 17,
+        "player_name": "Kanoa"
     },
     "Rosa": {
         "HP": 35,
-        "AC": 20
+        "AC": 20,
+        "player_name": "Lyndsey"
     },
     "Aelindra": {
         "HP": 1,
-        "AC": 1
+        "AC": 1,
+        "player_name": "Emma"
     },
     "Thrash": {
         "HP": 1,
-        "AC": 1
+        "AC": 1,
+        "player_name": "David"
     }
 }

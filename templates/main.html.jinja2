@@ -95,12 +95,6 @@
             }
         }
 
-        function addParty() {
-            fetch('/add-party', { method: 'POST' })
-                .then(() => refreshMainFragment())
-                .catch(err => console.error('Failed to add party', err));
-        }
-
         // Health editing rules:
         // m<number> -> set max_hp
         // t<number> -> set tmp_hp

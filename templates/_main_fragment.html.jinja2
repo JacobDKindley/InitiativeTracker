@@ -5,7 +5,7 @@
         <div class="button-container-right">
             <a href="{{ url_for('new_combatants') }}" class="bulk-add-button">Bulk Add</a>
             <a href="{{ url_for('new_combatant') }}" class="add-button">Add Combatant</a>
-            <button type="button" class="add-button" onclick="addParty()">Add Party</button>
+            <a href="{{ url_for('add_party') }}" class="add-button">Add Party</a>
         </div>
         
         <h2 class="round-header">Round {{ current_round }}</h2>
@@ -64,9 +64,9 @@
                             <div class="health-bar" style="width: {{ pct }}%; background-color: hsl({{ hue }},70%,40%);"></div>
                             <div class="health-bar-text">
                                 {% if combatant.tmp_hp and combatant.tmp_hp != 0 %}
-                                    {{ combatant.current_hp }}+{{ combatant.tmp_hp }}
+                                    {{ combatant.current_hp }}+{{ combatant.tmp_hp }}/{{ combatant.max_hp }}
                                 {% else %}
-                                    {{ combatant.current_hp }}
+                                    {{ combatant.current_hp }}/{{ combatant.max_hp }}
                                 {% endif %}
                             </div>
                         </div>
