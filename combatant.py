@@ -7,7 +7,7 @@ class Combatant:
         self.initiative = initiative
         self.player_name = player_name
         # Health and defenses
-        self.current_hp = 0
+        self.current_hp = max_hp
         self.max_hp = max_hp
         self.tmp_hp = 0
         self.ac = ac
@@ -15,7 +15,6 @@ class Combatant:
         # integration to table lights, default to GM color/position
         self.color = player_color
         self.led_range = led_range
-        self.add_to_light_controller()
 
     def add_condition(self, condition: Condition):
         self.conditions.append(condition)

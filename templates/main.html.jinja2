@@ -148,6 +148,12 @@
                 .catch(err => console.error('Failed to advance turn', err));
         }
 
+        function syncWithLightController() {
+            fetch('/sync-light-controller', { method: 'POST' })
+                .then(() => alert('Sync with light controller completed.'))
+                .catch(err => console.error('Failed to sync with light controller', err));
+        }
+
         // Auto-refresh the fragment every 500ms
         setInterval(refreshMainFragment, 500);
     </script>

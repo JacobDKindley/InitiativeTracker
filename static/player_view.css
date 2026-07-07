@@ -1,57 +1,10 @@
 .container {
-    padding: 20px;
     position: relative;
-}
-
-.button-container-right {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    display: flex;
-    gap: 10px;
-}
-
-.button-container-left {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-}
-
-.clear-all-button {
-    padding: 10px 20px;
-    background-color: #dc3545;
-    color: white;
-    text-decoration: none;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.clear-all-button:hover {
-    background-color: #c82333;
-}
-
-.add-button {
-    padding: 10px 20px;
-    background-color: #4CAF50;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-
-.bulk-add-button {
-    padding: 10px 20px;
-    background-color: #17a2b8;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
 }
 
 .round-header {
     text-align: center;
     font-size: 1.5em;
-    margin-top: 60px;
-    margin-bottom: 20px;
 }
 
 table {
@@ -70,21 +23,10 @@ th {
     background-color: #f2f2f2;
 }
 
-.remove-combatant-column {
-    width: 0px;
-    white-space: nowrap;
-}
-
 .initiative-column {
     width: 200px;
     white-space: nowrap;
     text-align: center;
-}
-
-.editable-text {
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 3px;
 }
 
 .name-column {
@@ -94,7 +36,7 @@ th {
 }
 
 .health-column {
-    width: 300px;
+    width: 200px;
     text-align: center;
     white-space: nowrap;
 }
@@ -103,7 +45,7 @@ th {
 .health-bar-container {
     position: relative;
     width: 100%;
-    height: 50px;
+    height: 40px;
     background-color: #f1f1f1;
     border-radius: 6px;
     overflow: hidden;
@@ -113,24 +55,10 @@ th {
 .health-bar {
     position: absolute;
     top: 0;
-    right: 0;
+    left: 0;
+    right: auto;
     height: 100%;
     transition: width 0.25s ease, background-color 0.25s ease;
-}
-
-.health-bar-text {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    color: #000000;
-    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.4);
-    pointer-events: none; /* clicks pass through to container */
 }
 
 .conditions-column {
@@ -138,36 +66,8 @@ th {
     white-space: nowrap;
 }
 
-.remove-button {
-    background-color: #dc3545;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 5px 10px;
-    cursor: pointer;
-}
-
-.remove-button:hover {
-    background-color: #c82333;
-}
-
 .highlighted {
     background-color: #7c9add;
-}
-
-.next-turn-button {
-    display: block;
-    margin: 20px auto;
-    padding: 10px 20px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.next-turn-button:hover {
-    background-color: #0056b3;
 }
 
 .condition-button {
@@ -253,5 +153,5 @@ th {
 }
 
 html {
-    font-size: 150%;
+    font-size: 120%;
 }

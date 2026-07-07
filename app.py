@@ -4,13 +4,16 @@ from random import randint
 from conditions import conditions_registry
 import json
 import os
-import requests
+
+from light_controller_adapter import LightController
 
 app = Flask(__name__)
 combatants = []
 current_turn = 0
 current_round = 1
 enemy_names = ["Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Black", "White", "Gray"]
+
+light_controller = LightController()
 
 @app.route('/player_view')
 def player_view():
@@ -87,6 +90,8 @@ def next_turn():
         # If we've wrapped around to the start, increment the round
         if current_turn == 0:
             current_round += 1
+
+    light_controller.next()
     return redirect(url_for('main'))
 
 @app.route('/remove/<int:combatant_turn>', methods=['POST'])
@@ -97,6 +102,7 @@ def remove_combatant(combatant_turn):
         # Adjust current_turn if needed
         if combatant_turn < current_turn and current_turn > 0:
             current_turn -= 1
+    light_controller.set_turn_order(combatants)
     return redirect(url_for('main'))
 
 @app.route('/clear-all', methods=['POST'])
@@ -105,6 +111,7 @@ def clear_all():
     combatants.clear()
     current_turn = 0
     current_round = 1
+    light_controller.clear_turn_order()
     return redirect(url_for('main'))
 
 @app.route('/jump-to/<int:index>', methods=['POST'])
@@ -112,6 +119,7 @@ def jump_to(index):
     global current_turn
     if 0 <= index < len(combatants):
         current_turn = index
+        light_controller.set_turn(index)
     return redirect(url_for('main'))
 
 @app.route('/update-initiative/<int:combatant_index>/<int:new_initiative>', methods=['POST'])
@@ -200,6 +208,7 @@ def add_combatant(name: str, initiative: int, player_name: str, ac: int = 0, max
     if len(combatants) > 0 and combatants[current_turn].initiative < initiative:
         current_turn += 1
     combatants.append(new_combatant)
+    light_controller.add_player(new_combatant)
     if sort:
         sort_combatants()
     return new_combatant
@@ -212,16 +221,7 @@ def sort_combatants():
         # Update current_turn to point to the same combatant after sorting
         current_turn = combatants.index(current_combatant)
         # Update the light controller with the new turn order
-        url = "http://10.0.0.69/set-turn-order"
-        payload = {}
-        for i, combatant in enumerate(combatants):
-            payload[f"position{i}"] = combatant.player_name
-        try:
-            response = requests.get(url, timeout=2, params=payload)
-            response.raise_for_status()
-        except requests.RequestException as e:
-            print(f"Error updating light controller turn order: {e}")
-
+        light_controller.set_turn_order(combatants)
 
 @app.route('/add-party', methods=['GET', 'POST'])
 def add_party():
@@ -242,7 +242,17 @@ def add_party():
         player_name = info.get('player_name', name)
         color = info.get('color', 0x888888)
         add_combatant(name, 0, player_name, ac=ac, max_hp=hp, led_range=led_range, color=color, sort=False)
+    sort_combatants()
+    return redirect(url_for('main'))
 
+@app.route('/sync-light-controller', methods=['POST'])
+def sync_light_controller():
+    light_controller.clear_turn_order()
+    for combatant in combatants:
+        light_controller.add_player(combatant)
+
+    
+    light_controller.set_turn_order(combatants)
     return redirect(url_for('main'))
 
 def first_available_name(name_list):

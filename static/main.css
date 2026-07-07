@@ -31,6 +31,20 @@
     background-color: #c82333;
 }
 
+.sync-button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.sync-button:hover {
+    background-color: #0056b3;
+}
+
 .add-button {
     padding: 10px 20px;
     background-color: #4CAF50;
@@ -137,7 +151,8 @@ th {
 .health-bar {
     position: absolute;
     top: 0;
-    right: 0;
+    left: 0;
+    right: auto;
     height: 100%;
     transition: width 0.25s ease, background-color 0.25s ease;
 }

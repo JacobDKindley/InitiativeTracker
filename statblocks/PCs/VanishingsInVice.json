@@ -3,39 +3,49 @@
         "HP": 1,
         "AC": 1,
         "player_name": "Chris",
-        "led_range": [220, 250],
+        "led_range": [0, 30],
         "color": 10428160
     },
     "Gorlock": {
         "HP": 37,
         "AC": 15,
         "player_name": "Chris",
-        "led_range": [220, 250],
+        "led_range": [0, 30],
         "color": 10428160
     },
     "Stitcher": {
         "HP": 32,
         "AC": 16,
-        "player_name": "Tanay"
+        "player_name": "Tanay",
+        "led_range": [30, 60],
+        "color": 16711680
     },
     "Booscy": {
         "HP": 38,
         "AC": 17,
-        "player_name": "Kanoa"
+        "player_name": "Kanoa",
+        "led_range": [60, 90],
+        "color": 56280
     },
     "Rosa": {
         "HP": 35,
         "AC": 20,
-        "player_name": "Lyndsey"
+        "player_name": "Lyndsey",
+        "led_range": [90, 120],
+        "color": 16766720
     },
     "Aelindra": {
         "HP": 1,
         "AC": 1,
-        "player_name": "Emma"
+        "player_name": "Emma",
+        "led_range": [120, 150],
+        "color": 16711680
     },
     "Thrash": {
         "HP": 1,
         "AC": 1,
-        "player_name": "David"
+        "player_name": "David",
+        "led_range": [150, 180],
+        "color": 16711680
     }
 }
